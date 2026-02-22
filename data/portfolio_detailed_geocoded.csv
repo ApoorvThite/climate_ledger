@@ -1,0 +1,51 @@
+company,ticker,address,sector,market_cap_billions,notes,lat,lon
+ExxonMobil,XOM,"5959 Las Colinas Blvd, Irving, TX 75039",Energy,445.2,Major oil & gas producer - Texas flood risk,32.890219005239,-96.949775012652
+Chevron,CVX,"6001 Bollinger Canyon Rd, San Ramon, CA 94583",Energy,282.5,California wildfire exposure,37.758668091967,-121.959441305119
+ConocoPhillips,COP,"925 N Eldridge Pkwy, Houston, TX 77079",Energy,134.8,Houston coastal flooding risk,29.782601413216,-95.619001451702
+NextEra Energy,NEE,"700 Universe Blvd, Juno Beach, FL 33408",Utilities,151.3,Florida hurricane & sea level rise,26.859466492599,-80.059376023737
+Duke Energy,DUK,"550 S Tryon St, Charlotte, NC 28202",Utilities,78.4,Carolinas heat stress & flooding,35.22390991227,-80.848644860484
+Southern Company,SO,"30 Ivan Allen Jr Blvd NW, Atlanta, GA 30308",Utilities,82.1,Southeast extreme heat exposure,33.764444172273,-84.388407899248
+Dominion Energy,D,"120 Tredegar St, Richmond, VA 23219",Utilities,52.7,Mid-Atlantic coastal vulnerability,37.533709335855,-77.454040123827
+American Electric Power,AEP,"1 Riverside Plaza, Columbus, OH 43215",Utilities,48.9,Midwest heat waves & storms,39.964863881452,-83.005299327432
+PG&E,PCG,"77 Beale St, San Francisco, CA 94105",Utilities,38.2,Extreme California wildfire liability,37.791796767987,-122.396083223818
+Edison International,EIX,"2244 Walnut Grove Ave, Rosemead, CA 91770",Utilities,31.5,Southern California fire & drought,34.053954185943,-118.080253013447
+Sempra Energy,SRE,"488 8th Ave, San Diego, CA 92101",Utilities,52.8,California & Texas operations,32.71021298259,-117.157540003377
+Consolidated Edison,ED,"4 Irving Pl, New York, NY 10003",Utilities,34.2,NYC coastal flooding & heat islands,40.73414150194,-73.98849380854
+Allstate,ALL,"2775 Sanders Rd, Northbrook, IL 60062",Insurance,45.3,Property insurer - climate claims exposure,42.101022499661,-87.870355084478
+Chubb,CB,"202 Halls Mill Rd, Whitehouse Station, NJ 08889",Insurance,93.7,Global property/casualty insurer,40.645919540266,-74.764922407812
+Travelers,TRV,"485 Lexington Ave, New York, NY 10017",Insurance,42.1,Major property insurer - weather events,40.754070566387,-73.973507971491
+Progressive,PGR,"6300 Wilson Mills Rd, Mayfield Village, OH 44143",Insurance,87.4,Auto/property insurer - flood claims,41.53540232756,-81.450818218966
+Hartford Financial,HIG,"1 Hartford Plaza, Hartford, CT 06155",Insurance,28.9,Northeast coastal exposure,41.769274136176,-72.686007330167
+American International Group,AIG,"1271 Avenue of the Americas, New York, NY 10020",Insurance,51.2,Global insurer - catastrophic risk,40.760474424232,-73.980246351091
+MetLife,MET,"1095 Avenue of the Americas, New York, NY 10036",Insurance,48.6,Life/property insurer,40.754577294343,-73.984577029005
+Prudential Financial,PRU,"751 Broad St, Newark, NJ 07102",Insurance,42.8,Diversified insurer - coastal NJ,40.736746429809,-74.171739562495
+Tesla,TSLA,"1 Tesla Rd, Austin, TX 78725",Automotive,789.3,Texas Gigafactory - heat & water stress,30.221264292589,-97.619932227591
+Ford Motor,F,"1 American Rd, Dearborn, MI 48126",Automotive,48.2,Michigan manufacturing - Great Lakes,42.31475880943,-83.210524694626
+General Motors,GM,"300 Renaissance Center, Detroit, MI 48265",Automotive,52.7,Detroit operations - extreme weather,42.32878718168,-83.038971276506
+Sunrun,RUN,"225 Bush St, San Francisco, CA 94104",Solar,3.8,Residential solar - wildfire markets,37.790937078088,-122.401337084547
+Enphase Energy,ENPH,"47281 Bayside Pkwy, Fremont, CA 94538",Solar,12.4,Solar microinverters - California,37.472168103546,-121.934148241735
+First Solar,FSLR,"350 W Washington St, Tempe, AZ 85281",Solar,28.7,Arizona desert operations - extreme heat,33.437813726923,-111.944438625101
+SolarEdge,SEDG,"1 HaMada St, Herzliya, Israel",Solar,4.2,International solar tech,32.166502979662,34.811914979858
+Brookfield Renewable,BEP,"Brookfield Place, 250 Vesey St, New York, NY 10281",Renewables,38.5,Hydro/wind - water availability risk,40.714450818819,-74.015850328848
+Orsted,DNNGY,"Kraftværksvej 53, Fredericia, Denmark",Renewables,42.1,Offshore wind - coastal operations,55.515314478201,9.623114340763
+Vestas Wind Systems,VWDRY,"Hedeager 42, Aarhus, Denmark",Renewables,28.3,Wind turbine manufacturer,56.196620001549,10.181176844137
+Archer-Daniels-Midland,ADM,"77 W Wacker Dr, Chicago, IL 60601",Agriculture,28.9,Crop processing - drought exposure,41.886518826655,-87.630541961468
+Deere & Company,DE,"1 John Deere Pl, Moline, IL 61265",Agriculture,112.4,Farm equipment - climate-dependent demand,41.476542843262,-90.425798543927
+Corteva,CTVA,"9330 Zionsville Rd, Indianapolis, IN 46268",Agriculture,34.7,Seed/crop protection - weather volatility,39.920370518193,-86.263052060391
+Bunge,BG,"1391 Timberlake Manor Pkwy, Chesterfield, MO 63017",Agriculture,12.8,Agribusiness - commodity risk,38.648687153425,-90.530911465423
+Tyson Foods,TSN,"2200 W Don Tyson Pkwy, Springdale, AR 72762",Food,19.4,Meat processing - heat stress livestock,36.154042918307,-94.154286419113
+Hormel Foods,HRL,"1 Hormel Pl, Austin, MN 55912",Food,18.2,Food production - supply chain,43.682517015227,-92.968442837227
+Coca-Cola,KO,"1 Coca Cola Plaza, Atlanta, GA 30313",Beverages,267.8,Water-intensive operations globally,33.7706566,-84.3966307
+PepsiCo,PEP,"700 Anderson Hill Rd, Purchase, NY 10577",Beverages,231.4,Agricultural inputs - drought risk,41.034592665282,-73.692918985008
+Weyerhaeuser,WY,"220 Occidental Ave S, Seattle, WA 98134",Forestry,22.8,Timberland - wildfire & beetle risk,47.6003492333,-122.332553259252
+Potlatch Deltic,PCH,"601 W 1st Ave, Spokane, WA 99201",Forestry,3.2,Forest products - Northwest fires,47.656175642114,-117.421531648106
+Rayonier,RYN,"1 Rayonier Way, Wildlight, FL 32097",Forestry,4.8,Timberland REIT - Southeast hurricanes,30.625518663146,-81.63900451811
+American Water Works,AWK,"1 Water St, Camden, NJ 08102",Water,26.4,Water utility - drought & flooding,39.948108251143,-75.13120545324
+Essential Utilities,WTRG,"762 W Lancaster Ave, Bryn Mawr, PA 19010",Water,12.8,Water/gas utility - infrastructure risk,40.020234733829,-75.316110996211
+California Water Service,CWT,"1720 North First St, San Jose, CA 95112",Water,3.4,California drought exposure,37.36691499472,-121.911776020151
+Delta Air Lines,DAL,"1030 Delta Blvd, Atlanta, GA 30354",Airlines,28.7,Weather disruption operations,33.656209620487,-84.424112878937
+United Airlines,UAL,"233 S Wacker Dr, Chicago, IL 60606",Airlines,19.2,Climate-related flight delays,41.878665905389,-87.635874109173
+Southwest Airlines,LUV,"2702 Love Field Dr, Dallas, TX 75235",Airlines,17.8,Texas heat operational limits,32.845229014217,-96.862383781403
+Union Pacific,UNP,"1400 Douglas St, Omaha, NE 68179",Rail,142.3,Rail infrastructure - extreme weather,41.258915863586,-95.935080673515
+Norfolk Southern,NSC,"650 W Peachtree St NW, Atlanta, GA 30308",Rail,58.4,Southeast rail - flooding & heat,33.772754996909,-84.388113526808
+CSX Corporation,CSX,"500 Water St, Jacksonville, FL 32202",Rail,67.2,Florida coastal rail vulnerability,30.324411280604,-81.663995749161

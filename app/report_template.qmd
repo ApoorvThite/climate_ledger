@@ -1,0 +1,342 @@
+---
+title: "`r params$report_title`"
+author: "`r params$report_author`"
+date: "`r format(Sys.Date(), '%B %d, %Y')`"
+format:
+  pdf:
+    documentclass: article
+    geometry: margin=1in
+    fontsize: 11pt
+    colorlinks: true
+    toc: true
+    toc-depth: 2
+    number-sections: true
+    fig-pos: "H"
+    include-in-header:
+      text: |
+        \usepackage{booktabs}
+        \usepackage{longtable}
+        \usepackage{xcolor}
+        \definecolor{climgreen}{HTML}{1a6b4a}
+        \definecolor{tierlow}{HTML}{2ecc71}
+        \definecolor{tiermod}{HTML}{f1c40f}
+        \definecolor{tierhigh}{HTML}{e67e22}
+        \definecolor{tiercrit}{HTML}{e74c3c}
+params:
+  report_title:    "Climate Risk Portfolio Analysis"
+  report_author:   ""
+  scores_csv:      ""
+  long_csv:        ""
+  scenario:        "Baseline"
+  flood_weight:    40
+  wildfire_weight: 35
+  heat_weight:     25
+  sections:
+    - exec_summary
+    - portfolio_overview
+    - risk_details
+    - scenarios
+    - methodology
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, warning = FALSE, message = FALSE,
+                      fig.width = 7, fig.height = 4.5)
+
+library(dplyr)
+library(tidyr)
+library(readr)
+library(ggplot2)
+library(knitr)
+library(scales)
+library(forcats)
+library(stringr)
+library(viridis)
+
+# Load data
+scores <- readr::read_csv(params$scores_csv, show_col_types = FALSE)
+long_df <- readr::read_csv(params$long_csv, show_col_types = FALSE)
+
+scenario_label <- params$scenario
+
+score_col <- switch(scenario_label,
+  "Baseline" = "composite_score",
+  "2°C"      = "composite_score_2c",
+  "4°C"      = "composite_score_4c",
+  "composite_score"
+)
+
+tier_col <- switch(scenario_label,
+  "Baseline" = "risk_tier",
+  "2°C"      = "risk_tier_2c",
+  "4°C"      = "risk_tier_4c",
+  "risk_tier"
+)
+
+scores <- scores |>
+  dplyr::mutate(
+    .score = dplyr::coalesce(.data[[score_col]], composite_score),
+    .tier  = if (tier_col %in% names(scores))
+               .data[[tier_col]]
+             else
+               dplyr::case_when(
+                 .score >= 75 ~ "Critical", .score >= 50 ~ "High",
+                 .score >= 25 ~ "Moderate", TRUE ~ "Low"
+               )
+  ) |>
+  dplyr::arrange(dplyr::desc(.score))
+
+TIER_COLOURS <- c(
+  "Low"      = "#2ecc71",
+  "Moderate" = "#f1c40f",
+  "High"     = "#e67e22",
+  "Critical" = "#e74c3c"
+)
+
+theme_report <- function() {
+  ggplot2::theme_minimal(base_size = 10) +
+    ggplot2::theme(
+      plot.title    = ggplot2::element_text(face = "bold", colour = "#1a6b4a"),
+      panel.grid.minor = ggplot2::element_blank(),
+      legend.position  = "bottom"
+    )
+}
+```
+
+\newpage
+
+```{r exec-summary, eval="exec_summary" %in% params$sections, results='asis'}
+cat("# Executive Summary\n\n")
+
+n_assets   <- nrow(scores)
+mean_score <- mean(scores$.score, na.rm = TRUE)
+n_critical <- sum(scores$.score >= 75, na.rm = TRUE)
+n_high     <- sum(scores$.score >= 50 & scores$.score < 75, na.rm = TRUE)
+top_asset  <- scores$company[1]
+top_score  <- scores$.score[1]
+
+cat(sprintf(
+  "This report presents the **Climate Physical Risk Assessment** for a portfolio of
+  **%d assets** under the **%s warming scenario**.\n\n",
+  n_assets, scenario_label
+))
+
+cat(sprintf(
+  "The mean composite risk score across the portfolio is **%.1f / 100**.
+  **%d asset(s)** are classified as *Critical* risk and **%d** as *High* risk.
+  The highest-risk asset is **%s** with a score of **%.1f**.\n\n",
+  mean_score, n_critical, n_high, top_asset, top_score
+))
+
+cat(sprintf(
+  "Risk weights applied: Flood **%d%%**, Wildfire **%d%%**, Heat Stress **%d%%**.\n\n",
+  params$flood_weight, params$wildfire_weight, params$heat_weight
+))
+
+cat("**Top 3 Highest-Risk Assets**\n\n")
+top3_tbl <- scores |>
+  dplyr::slice_head(n = 3) |>
+  dplyr::select(company, ticker, .score, .tier) |>
+  dplyr::rename(
+    Company = company,
+    Ticker = ticker,
+    `Composite Score` = .score,
+    `Risk Tier` = .tier
+  )
+
+knitr::kable(top3_tbl, booktabs = TRUE, digits = 1)
+
+# Tier summary table
+tier_summary <- scores |>
+  dplyr::count(.tier) |>
+  dplyr::rename(`Risk Tier` = .tier, `Number of Assets` = n) |>
+  dplyr::arrange(factor(`Risk Tier`, levels = c("Critical","High","Moderate","Low")))
+
+knitr::kable(tier_summary, booktabs = TRUE,
+             caption = "Portfolio Risk Tier Distribution")
+```
+
+\newpage
+
+```{r portfolio-overview, eval="portfolio_overview" %in% params$sections, results='asis'}
+cat("# Portfolio Overview\n\n")
+```
+
+```{r ranked-bar, eval="portfolio_overview" %in% params$sections, fig.cap="Assets ranked by composite risk score. Dashed lines indicate tier thresholds (Moderate=25, High=50, Critical=75)."}
+plot_df <- scores |>
+  dplyr::mutate(
+    ticker = forcats::fct_reorder(ticker, .score),
+    .tier  = factor(.tier, levels = c("Low","Moderate","High","Critical"))
+  )
+
+ggplot2::ggplot(plot_df, ggplot2::aes(x = .score, y = ticker, fill = .tier)) +
+  ggplot2::geom_col(width = 0.7, alpha = 0.9) +
+  ggplot2::geom_text(ggplot2::aes(label = sprintf("%.1f", .score)),
+                     hjust = -0.1, size = 3, fontface = "bold") +
+  ggplot2::geom_vline(xintercept = c(25, 50, 75),
+                      linetype = "dashed", colour = "grey50", linewidth = 0.4) +
+  ggplot2::scale_fill_manual(values = TIER_COLOURS, name = "Risk Tier",
+                              drop = FALSE) +
+  ggplot2::scale_x_continuous(limits = c(0, 115), expand = ggplot2::expansion()) +
+  ggplot2::labs(
+    title = paste("Asset Risk Ranking —", scenario_label, "Scenario"),
+    x = "Composite Risk Score (0–100)", y = NULL
+  ) +
+  theme_report()
+```
+
+\newpage
+
+```{r risk-details, eval="risk_details" %in% params$sections, results='asis'}
+cat("# Risk Score Details\n\n")
+
+detail_cols <- c("company", "ticker", "flood_score", "wildfire_score",
+                 "heat_score", "composite_score", "risk_tier")
+present <- intersect(detail_cols, names(scores))
+
+detail_tbl <- scores |>
+  dplyr::select(dplyr::all_of(present)) |>
+  dplyr::rename_with(~ stringr::str_replace_all(., "_", " ") |>
+                       stringr::str_to_title())
+
+knitr::kable(
+  detail_tbl,
+  booktabs = TRUE,
+  digits   = 1,
+  caption  = "Physical Risk Scores by Asset and Dimension",
+  longtable = TRUE
+)
+```
+
+```{r heatmap, eval="risk_details" %in% params$sections, fig.cap="Risk score heatmap by dimension. Colour scale: green (low) → red (critical)."}
+heat_df <- scores |>
+  dplyr::select(ticker, flood_score, wildfire_score, heat_score) |>
+  tidyr::pivot_longer(-ticker, names_to = "dimension", values_to = "score") |>
+  dplyr::mutate(
+    dimension = dplyr::recode(dimension,
+      flood_score    = "Flood",
+      wildfire_score = "Wildfire",
+      heat_score     = "Heat Stress"
+    ),
+    ticker = forcats::fct_reorder(ticker, score, .fun = max, .desc = TRUE)
+  )
+
+ggplot2::ggplot(heat_df, ggplot2::aes(x = dimension, y = ticker, fill = score)) +
+  ggplot2::geom_tile(colour = "white", linewidth = 0.6) +
+  ggplot2::geom_text(ggplot2::aes(label = round(score, 0)),
+                     colour = "white", fontface = "bold", size = 3) +
+  ggplot2::scale_fill_gradientn(
+    colours = c("#2ecc71", "#f1c40f", "#e67e22", "#e74c3c"),
+    limits  = c(0, 100), name = "Score"
+  ) +
+  ggplot2::labs(title = "Risk Dimension Heatmap", x = NULL, y = NULL) +
+  theme_report() +
+  ggplot2::theme(axis.text.x = ggplot2::element_text(face = "bold"))
+```
+
+\newpage
+
+```{r scenarios, eval="scenarios" %in% params$sections, results='asis'}
+cat("# Scenario Analysis\n\n")
+cat("Composite risk scores under three IPCC AR6 warming scenarios.\n\n")
+```
+
+```{r scenario-table, eval="scenarios" %in% params$sections}
+scen_cols <- c("company", "ticker", "composite_score",
+               "composite_score_2c", "composite_score_4c",
+               "risk_tier", "risk_tier_2c", "risk_tier_4c")
+present_s <- intersect(scen_cols, names(scores))
+
+scen_tbl <- scores |>
+  dplyr::select(dplyr::all_of(present_s)) |>
+  dplyr::rename_with(~ dplyr::recode(.,
+    composite_score    = "Baseline Score",
+    composite_score_2c = "2°C Score",
+    composite_score_4c = "4°C Score",
+    risk_tier          = "Baseline Tier",
+    risk_tier_2c       = "2°C Tier",
+    risk_tier_4c       = "4°C Tier",
+    company            = "Company",
+    ticker             = "Ticker"
+  ))
+
+knitr::kable(scen_tbl, booktabs = TRUE, digits = 1,
+             caption = "Scenario Comparison: Baseline vs 2°C vs 4°C",
+             longtable = TRUE)
+```
+
+```{r scenario-chart, eval="scenarios" %in% params$sections, fig.cap="Composite risk score divergence across warming scenarios. Each line represents one portfolio asset."}
+plot_long <- long_df |>
+  dplyr::filter(risk_dimension == "composite") |>
+  dplyr::mutate(
+    scenario = factor(scenario, levels = c("Baseline", "2°C", "4°C"))
+  ) |>
+  dplyr::group_by(ticker) |>
+  dplyr::mutate(max_4c_score = max(score[scenario == "4°C"], na.rm = TRUE)) |>
+  dplyr::ungroup() |>
+  dplyr::mutate(
+    ticker = forcats::fct_reorder(ticker, max_4c_score, .desc = TRUE)
+  )
+
+ggplot2::ggplot(plot_long,
+  ggplot2::aes(x = scenario, y = score, group = ticker, colour = ticker)) +
+  ggplot2::geom_line(linewidth = 0.8, alpha = 0.8) +
+  ggplot2::geom_point(size = 2.5) +
+  ggplot2::scale_y_continuous(limits = c(0, 100), breaks = seq(0, 100, 25)) +
+  ggplot2::scale_colour_viridis_d(option = "turbo", name = "Ticker") +
+  ggplot2::geom_hline(yintercept = c(25, 50, 75),
+                      linetype = "dashed", colour = "grey70", linewidth = 0.3) +
+  ggplot2::labs(
+    title = "Scenario Divergence by Asset",
+    x = "Warming Scenario", y = "Composite Risk Score (0–100)"
+  ) +
+  theme_report()
+```
+
+\newpage
+
+```{r methodology, eval="methodology" %in% params$sections, results='asis'}
+cat("# Methodology Notes\n\n")
+
+cat("## Physical Risk Scoring\n\n")
+cat("Three physical climate risk dimensions are scored on a 0–100 scale:\n\n")
+cat("- **Flood Risk**: FEMA National Flood Hazard Layer (NFHL) zone overlay.
+  Each FEMA zone type is assigned a base score (VE=100, AE=85, A=70, X=10, etc.).
+  A 500m buffer around each asset is used for zone intersection.\n\n")
+cat("- **Wildfire Risk**: NASA FIRMS VIIRS S-NPP historical fire detections.
+  Two sub-components: (1) proximity score via inverse-distance decay curve
+  (≤5km=100, >200km=0); (2) frequency score from fire count within 50km radius,
+  normalised to the 95th percentile. Weighted 40%/60%.\n\n")
+cat("- **Heat Stress Risk**: NOAA CDO station observations (TMAX/TAVG).
+  Score = 0.6 × anomaly_score + 0.4 × trend_score, where anomaly_score =
+  min(100, anomaly_°C × 20) and trend_score = min(100, slope_°C/decade × 25).
+  Falls back to NOAA global temperature anomaly if station data is unavailable.\n\n")
+
+cat("## IPCC AR6 Scenario Multipliers\n\n")
+cat("Multipliers are applied to each risk dimension score and capped at 100:\n\n")
+
+mult_tbl <- data.frame(
+  Dimension  = c("Flood", "Wildfire", "Heat Stress"),
+  `2C`       = c("×1.4", "×1.5", "×1.6"),
+  `4C`       = c("×2.0", "×2.8", "×3.2"),
+  `AR6 Source` = c(
+    "WGI Box 11.1 / SPM B.3 — heavy precip frequency",
+    "WGII Ch.14.5.1 / Table 14.3 — fire weather + burned area",
+    "WGI Ch.11.3 / SPM B.3 — hot extreme frequency"
+  ),
+  check.names = FALSE
+)
+names(mult_tbl)[2:3] <- c("2°C Multiplier", "4°C Multiplier")
+
+knitr::kable(mult_tbl, booktabs = TRUE,
+             caption = "IPCC AR6 Scenario Multipliers with Source Citations")
+
+cat("\n\n## References\n\n")
+cat("- IPCC AR6 WGI (2021): *Climate Change 2021: The Physical Science Basis*.
+  doi:10.1017/9781009157896\n")
+cat("- IPCC AR6 WGII (2022): *Climate Change 2022: Impacts, Adaptation and Vulnerability*.
+  doi:10.1017/9781009325844\n")
+cat("- FEMA NFHL: https://hazards.fema.gov/gis/nfhl/rest/services/public/NFHL/MapServer\n")
+cat("- NASA FIRMS: https://firms.modaps.eosdis.nasa.gov/\n")
+cat("- NOAA CDO: https://www.ncdc.noaa.gov/cdo-web/webservices/v2\n")
+```

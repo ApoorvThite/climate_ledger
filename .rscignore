@@ -1,0 +1,8 @@
+.env
+.env.example
+data/raw/
+renv/
+renv.lock
+.git/
+.gitignore
+.DS_Store

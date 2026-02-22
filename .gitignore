@@ -1,0 +1,28 @@
+# R
+.Rhistory
+.RData
+.Rproj.user/
+*.Rproj.user
+
+# renv
+renv/library/
+renv/staging/
+renv/sandbox/
+
+# Data (raw downloads can be large; processed outputs are derived)
+data/raw/
+data/processed/
+# Keep the sample portfolio input tracked
+!data/portfolio_sample.csv
+
+# Reports output
+reports/*.html
+reports/*.pdf
+
+# Environment / secrets
+.env
+*.env
+
+# OS
+.DS_Store
+Thumbs.db

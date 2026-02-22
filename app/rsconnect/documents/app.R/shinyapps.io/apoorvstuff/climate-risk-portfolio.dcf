@@ -1,0 +1,10 @@
+name: climate-risk-portfolio
+title:
+username: apoorvstuff
+account: apoorvstuff
+server: shinyapps.io
+hostUrl: https://api.shinyapps.io/v1
+appId: 16735060
+bundleId: 11615723
+url: https://apoorvstuff.shinyapps.io/climate-risk-portfolio/
+version: 1
